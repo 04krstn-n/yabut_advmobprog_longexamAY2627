@@ -15,7 +15,7 @@ class CustomTextFormField extends StatelessWidget {
   final Color fillColor;
   final TextInputType keyboardType;
   final int maxLength;
-  final Widget? suffixIcon; // Enhancement 1
+  final Widget? suffixIcon; 
 
   CustomTextFormField({
     super.key,
@@ -51,7 +51,7 @@ class CustomTextFormField extends StatelessWidget {
         color: fontColor,
       ),
       decoration: InputDecoration(
-        suffixIcon: suffixIcon, // Enhancement 1
+        suffixIcon: suffixIcon, 
         contentPadding: EdgeInsets.fromLTRB(width, height, width, height),
         focusColor: Colors.black12,
         enabledBorder: const OutlineInputBorder(

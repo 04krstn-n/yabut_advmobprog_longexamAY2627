@@ -1,45 +1,83 @@
-# Miscellaneous
+# ------------------------------------------------------------------------------
+# Operating System & IDE Files
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
 *.class
 *.log
 *.pyc
-*.swp
-.DS_Store
+
+# IDEs & Tools
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.metadata
+.history
 .atom/
 .build/
 .buildlog/
-.history
 .svn/
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
-*.iml
-*.ipr
-*.iws
-.idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# ------------------------------------------------------------------------------
+# Flutter / Dart General
+# ------------------------------------------------------------------------------
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
+**/doc/api/
 /build/
 /coverage/
 
-# Symbolication related
+# Obfuscation & Symbolication
 app.*.symbols
-
-# Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+# ------------------------------------------------------------------------------
+# Android
+# ------------------------------------------------------------------------------
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+**/android/app/build
+**/android/.gradle
+**/android/captures/
+**/android/local.properties
+**/android/key.properties
+
+# ------------------------------------------------------------------------------
+# iOS / macOS
+# ------------------------------------------------------------------------------
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/App.framework
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/app.flx
+**/ios/Flutter/app.zip
+**/ios/Flutter/flutter_assets/
+**/ios/ServiceDefinitions.json
+**/ios/Runner.xcodeproj/project.xcworkspace/xcuserdata/
+**/ios/Runner.xcworkspace/xcuserdata/
+**/ios/Pods/
+**/ios/Podfile.lock
+
+# ------------------------------------------------------------------------------
+# Unused Desktop & Web Scaffolding (Uncomment if you don't build for these platforms)
+# ------------------------------------------------------------------------------
+# /web/
+# /linux/
+# /macos/
+# /windows/

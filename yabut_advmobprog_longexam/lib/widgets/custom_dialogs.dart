@@ -4,9 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../constants.dart';
 import 'custom_loader.dart';
 
-/// --------------------------------------------------
-/// SIMPLE TEXT DIALOG (ERROR / INFO)
-/// --------------------------------------------------
 void customDialog(
   BuildContext context, {
   required title,
@@ -35,14 +32,11 @@ void customDialog(
   );
 }
 
-/// --------------------------------------------------
-/// IMAGE PREVIEW DIALOG (NON-MAXIMIZED + CLOSE ICON)
-/// --------------------------------------------------
 void customShowImageDialog(
   BuildContext context, {
-  String? imageUrl,        // network image
-  String? assetPath,       // local asset
-  ImageProvider? provider, // optional ImageProvider
+  String? imageUrl,       
+  String? assetPath,     
+  ImageProvider? provider,
 }) {
   showDialog(
     context: context,
@@ -54,7 +48,6 @@ void customShowImageDialog(
         ),
         child: Stack(
           children: [
-            // ✅ Image container (NOT full screen)
             Padding(
               padding: EdgeInsets.fromLTRB(12.sp, 14.sp, 12.sp, 14.sp),
               child: SizedBox(
@@ -94,15 +87,11 @@ void customShowImageDialog(
   );
 }
 
-/// --------------------------------------------------
-/// DYNAMIC IMAGE HANDLER
-/// --------------------------------------------------
 Widget _buildDynamicImage({
   String? imageUrl,
   String? assetPath,
   ImageProvider? provider,
 }) {
-  // 1️⃣ ImageProvider (avatar, memory, etc.)
   if (provider != null) {
     return Image(
       image: provider,
@@ -110,7 +99,6 @@ Widget _buildDynamicImage({
     );
   }
 
-  // 2️⃣ Asset image
   if (assetPath != null && assetPath.trim().isNotEmpty) {
     return Image.asset(
       assetPath,
@@ -118,11 +106,10 @@ Widget _buildDynamicImage({
     );
   }
 
-  // 3️⃣ Network image (Cached)
   if (imageUrl != null && imageUrl.trim().isNotEmpty) {
     return CachedNetworkImage(
       imageUrl: imageUrl,
-      fit: BoxFit.contain, // ✅ NOT stretched
+      fit: BoxFit.contain, 
       placeholder: (_, __) => Center(
         child: CustomLoader(
           color: FB_DARK_PRIMARY,
@@ -139,7 +126,6 @@ Widget _buildDynamicImage({
     );
   }
 
-  // 4️⃣ Fallback
   return const Center(
     child: Icon(
       Icons.image_not_supported,

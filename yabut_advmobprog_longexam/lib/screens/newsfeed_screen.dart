@@ -157,7 +157,7 @@ List<Widget> buildAdsItems({int count = 6}) {
   final items = <Widget>[];
 
   for (int i = 0; i < count; i++) {
-    final ad = adsData[i % adsData.length]; // loops if count > list length
+    final ad = adsData[i % adsData.length];
 
     items.add(
       PostCard(

@@ -4,14 +4,12 @@ import 'package:yabut_mobprog/widgets/custom_font.dart';
 
 // ignore: must_be_immutable
 class CustomButton extends StatefulWidget {
-  /// EXISTING
   late String buttonType;
   late String buttonName;
   late Color fontColor;
   late Color outlineColor;
   late dynamic onPressed;
 
-  /// NEW (for PostCard compatibility)
   double? height;
   double? width;
   String? text;
@@ -25,7 +23,6 @@ class CustomButton extends StatefulWidget {
     this.outlineColor = Colors.black,
     this.onPressed,
 
-    // NEW
     this.height,
     this.width,
     this.text,
@@ -41,7 +38,6 @@ class _CustomButtonState extends State<CustomButton> {
   Widget build(BuildContext context) {
     widget.buttonType = widget.buttonType.toLowerCase();
 
-    // 🔁 ALIAS HANDLING (PostCard support)
     final String displayText =
         widget.text ?? widget.buttonName;
 

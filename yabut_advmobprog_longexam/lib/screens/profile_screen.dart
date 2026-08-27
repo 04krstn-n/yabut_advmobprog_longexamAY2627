@@ -18,7 +18,6 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    // Enhancement 3: Extract the name passed from Login or Register
     final String displayName = ModalRoute.of(context)!.settings.arguments as String? ?? "Guest User";
 
     return Scaffold( 
@@ -79,7 +78,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Enhancement 3: Profile Name displays the dynamic name
                       CustomFont(
                         text: displayName, 
                         fontSize: ScreenUtil().setSp(20),
@@ -198,11 +196,11 @@ class ProfilePostsTab extends StatelessWidget {
       {
         "userName": currentUserName,
         "actionText": " updated her cover photo.",
-        "avatarUrl": "https://drive.google.com/uc?export=view&id=1fkLoRlKcEdobP06iwty0PIG4CJ27PSaR", // network avatar //DONE
+        "avatarUrl": "https://drive.google.com/uc?export=view&id=1fkLoRlKcEdobP06iwty0PIG4CJ27PSaR", 
         "postContent": "Lezgoo",
         "date": "Oct 4, 2023",
         "numOfLikes": 340,
-        "imageUrl": "https://drive.google.com/uc?export=view&id=1RtIhi8sZoYdC2AfsLroNWWvUbezLksNX", // network post image //DONE
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1RtIhi8sZoYdC2AfsLroNWWvUbezLksNX", 
       },
       {
         "userName": currentUserName,
@@ -210,7 +208,6 @@ class ProfilePostsTab extends StatelessWidget {
         "postContent": "Hello World!",
         "date": "Oct 11",
         "numOfLikes": Random().nextInt(100),
-        // no post image
       },
     ];
 

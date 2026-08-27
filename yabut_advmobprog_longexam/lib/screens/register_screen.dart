@@ -27,9 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePass = true;
   bool _obscureConfirm = true;
 
-  // Logic for Password Restriction (Requirement 2)
   String? passwordValidator(String? value) {
-    // Regex: At least 8 characters, 1 uppercase letter, and 1 special character
     RegExp regex = RegExp(r'^(?=.*?[A-Z])(?=.*?[!@#\$&*~]).{8,}$');
     if (value == null || value.isEmpty) {
       return 'Password is required';
@@ -85,7 +83,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: const Text("Go to Login", style: TextStyle(color: Colors.white)),
             onPressed: () {
               Navigator.of(context).pop(); 
-              // Passing the dynamic name to the Login Screen
               Navigator.pushReplacementNamed(context, '/login', arguments: fullName);
             },
           ),

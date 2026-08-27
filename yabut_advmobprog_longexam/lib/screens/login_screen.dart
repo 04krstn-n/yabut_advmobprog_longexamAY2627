@@ -18,17 +18,13 @@ class _LogInScreenState extends State<LogInScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
-  // ✅ INSERT THIS under TextEditingController (like your screenshot request)
   void login() {
-    // optional: validate first (so empty fields still show errors)
     if (!_formKey.currentState!.validate()) return;
 
     _formKey.currentState!.save();
 
-    // ✅ Your sample credentials check (from screenshot)
     if (usernameController.text.trim() == 'user' &&
         passwordController.text.trim() == 'user') {
-      // ✅ Named-route navigation (matches your current project)
       Navigator.pushReplacementNamed(
         context,
         '/home',
