@@ -1,0 +1,51 @@
+name: yabut_mobprog
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  cached_network_image: ^3.4.1
+  carousel_slider: ^5.1.1
+  flutter:
+    sdk: flutter
+  flutter_screenutil: ^5.9.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/owl.jpg
+    - assets/images/avatar1.jpg
+    - assets/images/avatar2.jpg
+    - assets/images/avatar3.png
+    - assets/images/player.png
+    - assets/images/avatar4.png
+    - assets/images/avatar5.png
+    - assets/images/avatar6.png
+    - assets/images/avatar7.png
+    - assets/images/avatar8.png
+    - assets/images/avatar9.png
+    - assets/images/avatar10.png
+    - assets/images/avatar11.png
+    - assets/images/car.png
+    - assets/images/willow1.png
+    - assets/images/willow2.png
+    - assets/images/willow3.png
+    - assets/images/willow4.png
+    - assets/images/willow5.png
+    - assets/images/willow6.png
+    - assets/images/NUCCITLogo_Black.png
+    - assets/images/NUCCITLogo_White.png
+    - assets/images/kayceebook_logo.png
+
+  fonts:
+    - family: Klavika
+      fonts:
+      - asset: assets/fonts/KlavikaBoldBold.otf
