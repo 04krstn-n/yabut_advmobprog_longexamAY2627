@@ -15,7 +15,7 @@ class CustomTextFormField extends StatelessWidget {
   final Color fillColor;
   final TextInputType keyboardType;
   final int maxLength;
-  final Widget? suffixIcon; 
+  final Widget? suffixIcon;
 
   CustomTextFormField({
     super.key,

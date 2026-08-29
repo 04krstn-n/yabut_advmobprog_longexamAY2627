@@ -8,6 +8,9 @@ class User {
   final int age;
   final String gender;
   final String image;
+  // added accessToken attribute since there is a JWT returned by POST from dummyjson
+  // also kept it nullable since users fetched via getUsers()/getUserById() for manually registered not from dummyjson
+  final String? accessToken;
 
   User({
     required this.id,
@@ -19,6 +22,7 @@ class User {
     required this.age,
     required this.gender,
     required this.image,
+    this.accessToken,
   });
 
   String get fullName => '$firstName $lastName'.trim();
@@ -34,6 +38,7 @@ class User {
       age: (json['age'] as num?)?.toInt() ?? 0,
       gender: json['gender'] ?? '',
       image: json['image'] ?? '',
+      accessToken: json['accessToken'] ?? json['token'],
     );
   }
 
@@ -48,6 +53,7 @@ class User {
       'age': age,
       'gender': gender,
       'image': image,
+      if (accessToken != null) 'accessToken': accessToken,
     };
   }
-}
+}   

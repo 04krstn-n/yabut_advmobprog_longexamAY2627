@@ -10,18 +10,16 @@ class PostCard extends StatelessWidget {
   final int numOfLikes;
   final String? actionText;
 
-  // Old (local) support
   final ImageProvider? avatar;
   final ImageProvider? postImage;
 
-  // New (network) support
   final String? profileImageUrl;
   final String? imageUrl;
 
-  // Ads support (for carousel)
   final bool isAds;
   final String? adsMarket;
   final VoidCallback? onAdsTap;
+  final VoidCallback? onTap;
 
   const PostCard({
     super.key,
@@ -37,6 +35,7 @@ class PostCard extends StatelessWidget {
     this.isAds = false,
     this.adsMarket,
     this.onAdsTap,
+    this.onTap,
   });
 
   bool get _hasNetworkPostImage =>
@@ -44,19 +43,19 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // For carousel ads: remove action buttons + remove comment section
     final bool showActionsRow = !isAds;
     final bool showCommentSection = !isAds;
 
     return Card(
       margin: EdgeInsets.all(10.sp),
-      child: Padding(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
         padding: EdgeInsets.all(10.sp),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Header (avatar + name + date)
             Row(
               children: [
                 _Avatar(
@@ -76,7 +75,7 @@ class PostCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 15.sp,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           if (actionText != null && actionText!.isNotEmpty) ...[
@@ -111,13 +110,14 @@ class PostCard extends StatelessWidget {
 
             SizedBox(height: 8.h),
 
-            // Post text
             Text(
               postContent,
-              style: TextStyle(fontSize: 13.sp, color: Colors.black),
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
 
-            // Post image (local or network) + loading indicator for network
             if (postImage != null || _hasNetworkPostImage) ...[
               SizedBox(height: 8.h),
               ClipRRect(
@@ -157,7 +157,6 @@ class PostCard extends StatelessWidget {
 
             SizedBox(height: 10.h),
 
-            // Like/Comment/Share (REMOVED for carousel ads)
             if (showActionsRow)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -176,7 +175,7 @@ class PostCard extends StatelessWidget {
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: () {},
+                    onPressed: onTap,
                     icon: Icon(
                       Icons.chat_bubble_outline,
                       color: FB_DARK_PRIMARY,
@@ -208,7 +207,6 @@ class PostCard extends StatelessWidget {
                 ],
               ),
 
-            // Bottom ads CTA (ONLY shown for isAds)
             if (isAds) ...[
               SizedBox(height: 6.h),
               Row(
@@ -222,7 +220,7 @@ class PostCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w700,
-                            color: Colors.black,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         if (adsMarket != null && adsMarket!.trim().isNotEmpty)
@@ -231,7 +229,7 @@ class PostCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.w600,
-                              color: Colors.black,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                       ],
@@ -260,7 +258,6 @@ class PostCard extends StatelessWidget {
               ),
             ],
 
-            // Comment section (REMOVED for carousel ads) + overflow-safe (Expanded)
             if (showCommentSection) ...[
               CustomFont(
                 text: 'Most relevant ▼',
@@ -283,7 +280,9 @@ class PostCard extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       height: 32.h,
                       decoration: BoxDecoration(
-                        color: Colors.grey[200],
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.grey[800]
+                            : Colors.grey[200],
                         borderRadius: BorderRadius.circular(10.sp),
                       ),
                       child: CustomFont(
@@ -296,16 +295,20 @@ class PostCard extends StatelessWidget {
                 ],
               ),
               SizedBox(height: 10.h),
-              CustomFont(
-                text: 'View Comments',
-                fontSize: 12.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
+              GestureDetector(
+                onTap: onTap,
+                child: CustomFont(
+                  text: 'View Comments',
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ],
           ],
         ),
-      ),
+        ), 
+      ), 
     );
   }
 
@@ -363,7 +366,6 @@ class _AvatarState extends State<_Avatar> {
   }
 
   void _setupImageListener() {
-    // Local avatar → no ring
     if (widget.avatar != null || !_hasNetworkAvatar) {
       _isLoading = false;
       return;
@@ -406,7 +408,6 @@ class _AvatarState extends State<_Avatar> {
   Widget build(BuildContext context) {
     final double size = widget.radius * 2;
 
-    // LOCAL avatar
     if (widget.avatar != null) {
       return CircleAvatar(
         radius: widget.radius,
@@ -415,7 +416,6 @@ class _AvatarState extends State<_Avatar> {
       );
     }
 
-    // NO avatar
     if (!_hasNetworkAvatar) {
       return CircleAvatar(
         radius: widget.radius,
@@ -424,7 +424,6 @@ class _AvatarState extends State<_Avatar> {
       );
     }
 
-    // NETWORK avatar + OUTER RING (correct behavior)
     return SizedBox(
       width: size + 6,
       height: size + 6,

@@ -16,7 +16,6 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   
-  // Controllers
   TextEditingController firstnameController = TextEditingController();
   TextEditingController lastnameController = TextEditingController();
   TextEditingController mobilenumController = TextEditingController();
@@ -177,7 +176,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   validator: (v) => v!.isEmpty ? 'Please confirm password' : null,
                 ),
                 
-                // Use SizedBox instead of Spacer to prevent RenderFlex crash
                 SizedBox(height: 40.h), 
                 
                 Row(

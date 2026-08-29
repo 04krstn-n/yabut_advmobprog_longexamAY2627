@@ -40,4 +40,16 @@ class Comment {
       },
     };
   }
-}
+
+  // added a feature that lets detail screen produce an updated copy of a comment whether there is new comments or likes for enhancement 3
+  Comment copyWith({int? likes}) {
+    return Comment(
+      id: id,
+      postId: postId,
+      body: body,
+      likes: likes ?? this.likes,
+      userId: userId,
+      username: username,
+    );
+  }
+}   

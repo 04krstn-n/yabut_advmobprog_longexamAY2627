@@ -36,7 +36,7 @@ void customShowImageDialog(
   BuildContext context, {
   String? imageUrl,       
   String? assetPath,     
-  ImageProvider? provider,
+  ImageProvider? provider, 
 }) {
   showDialog(
     context: context,
@@ -63,7 +63,6 @@ void customShowImageDialog(
               ),
             ),
 
-            // ✅ Close button
             Positioned(
               top: 6.sp,
               right: 6.sp,

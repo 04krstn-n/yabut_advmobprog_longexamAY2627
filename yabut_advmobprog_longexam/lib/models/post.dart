@@ -1,7 +1,9 @@
+// added a title attribute since dummyjson posts include a title, used on profile/detail screens
 class Post {
   final int id;
   final int postId;
   final int userId;
+  final String title; 
   final String body;
   final int likes;
   final int dislikes;
@@ -12,6 +14,7 @@ class Post {
     required this.id,
     required this.postId,
     required this.userId,
+    this.title = '',
     required this.body,
     required this.likes,
     required this.dislikes,
@@ -24,6 +27,7 @@ class Post {
       id: json['id'] ?? 0,
       postId: json['postId'] ?? json['post_id'] ?? 0,
       userId: json['userId'] ?? json['user_id'] ?? 0,
+      title: json['title'] ?? '', 
       body: json['body'] ?? '',
       likes: (json['reactions'] != null && json['reactions']['likes'] != null)
           ? (json['reactions']['likes'] as num).toInt()
@@ -41,6 +45,7 @@ class Post {
       'id': id,
       'postId': postId,
       'userId': userId,
+      'title': title,
       'body': body,
       'reactions': {
         'likes': likes,
@@ -50,4 +55,4 @@ class Post {
       'updatedAt': updatedAt,
     };
   }
-}
+}   

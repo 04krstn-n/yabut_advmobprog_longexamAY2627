@@ -36,4 +36,46 @@ class CommentService {
       );
     }
   }
+
+  // added a feature where users can add comments to each post enhancement 3
+  Future<Comment> addComment({
+    required int postId,
+    required String body,
+    required int userId,
+  }) async {
+    final uri = Uri.parse('$host/comments/add');
+    final response = await post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'body': body,
+        'postId': postId,
+        'userId': userId,
+      }),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final Map<String, dynamic> data = jsonDecode(response.body);
+      return Comment.fromJson(data);
+    } else {
+      throw Exception('Failed to add comment: ${response.statusCode}');
+    }
+  }
+
+  // added a feature where the like button is clickable and triggers an update of the likes count for enhancement 3
+  Future<Comment> updateCommentLikes(int commentId, int likes) async {
+    final uri = Uri.parse('$host/comments/$commentId');
+    final response = await put(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'likes': likes}),
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> data = jsonDecode(response.body);
+      return Comment.fromJson(data);
+    } else {
+      throw Exception('Failed to update comment $commentId: ${response.statusCode}');
+    }
+  }
 }

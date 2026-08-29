@@ -1,30 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
+import '../models/post.dart';
+import '../models/user.dart'; 
+import '../services/post_service.dart'; 
 import '../widgets/custom_font.dart';
 import '../widgets/custom_dialogs.dart';
 import '../widgets/custom_button.dart';
+import '../widgets/custom_loader.dart'; 
 import '../widgets/post_card.dart';
 import '../screens/detail_screen.dart';
-import 'dart:math';
+import '../services/auth_service.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  // made profile screen inherit or load the logged-in user to load the user's own posts from dummyjson for enhancement 2
+  final User? currentUser;
+  const ProfileScreen({super.key, this.currentUser});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  final AuthService _authService = AuthService();
+  User? _resolvedCurrentUser;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolvedCurrentUser = widget.currentUser;
+    _loadCurrentUserDirectly(); 
+  }
+
+  Future<void> _loadCurrentUserDirectly() async {
+    final User? user = await _authService.getSavedUser();
+    if (!mounted || user == null) return;
+    setState(() => _resolvedCurrentUser = user);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final String displayName = ModalRoute.of(context)!.settings.arguments as String? ?? "Guest User";
+    final String displayName = _resolvedCurrentUser?.fullName ?? "Guest User";
+    final String avatarUrl = _resolvedCurrentUser?.image ??
+        "https://drive.google.com/uc?export=view&id=1fkLoRlKcEdobP06iwty0PIG4CJ27PSaR";
 
     return Scaffold( 
       body: DefaultTabController(
         length: 3,
         child: Container(
-          color: Colors.white,
+          color: Theme.of(context).scaffoldBackgroundColor,
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,9 +72,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          const CircleAvatar(
+                          CircleAvatar(
                             radius: 50,
-                            backgroundImage: NetworkImage("https://drive.google.com/uc?export=view&id=1fkLoRlKcEdobP06iwty0PIG4CJ27PSaR"),
+                            backgroundImage: NetworkImage(avatarUrl),
                           ),
                           Positioned(
                             bottom: 0,
@@ -82,7 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         text: displayName, 
                         fontSize: ScreenUtil().setSp(20),
                         fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                       SizedBox(height: ScreenUtil().setHeight(5)),
                       Row(
@@ -90,7 +114,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           CustomFont(
                             text: '465',
                             fontSize: ScreenUtil().setSp(15),
-                            color: Colors.black,
+                            color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           SizedBox(width: ScreenUtil().setWidth(10)),
@@ -110,7 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           CustomFont(
                             text: '341',
                             fontSize: ScreenUtil().setSp(15),
-                            color: Colors.black,
+                            color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           SizedBox(width: ScreenUtil().setWidth(10)),
@@ -134,6 +158,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             buttonName: 'Message',
                             onPressed: () {},
                             buttonType: 'outlined',
+                            fontColor: Theme.of(context).colorScheme.onSurface,
+                            outlineColor: Theme.of(context).colorScheme.onSurface,
                           ),
                         ],
                       ),
@@ -148,21 +174,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: CustomFont(
                         text: 'Posts',
                         fontSize: ScreenUtil().setSp(15),
-                        color: Colors.black,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     Tab(
                       child: CustomFont(
                         text: 'About',
                         fontSize: ScreenUtil().setSp(15),
-                        color: Colors.black,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     Tab(
                       child: CustomFont(
                         text: 'Photos',
                         fontSize: ScreenUtil().setSp(15),
-                        color: Colors.black,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -171,8 +197,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   height: ScreenUtil().setHeight(2000),
                   child: TabBarView(
                     children: [
-                      ProfilePostsTab(currentUserName: displayName), 
-                      aboutMeTab(),
+                      ProfilePostsTab(currentUser: _resolvedCurrentUser),
+                      aboutMeTab(context),
                       photosTab(context),
                     ],
                   ),
@@ -186,70 +212,131 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-class ProfilePostsTab extends StatelessWidget {
-  final String currentUserName;
-  const ProfilePostsTab({super.key, required this.currentUserName});
+// changed to a StatefulWidget that fetches the logged-in user's posts from dummyjson for enhancement 2
+class ProfilePostsTab extends StatefulWidget {
+  final User? currentUser;
+  const ProfilePostsTab({super.key, required this.currentUser});
+
+  @override
+  State<ProfilePostsTab> createState() => _ProfilePostsTabState();
+}
+
+class _ProfilePostsTabState extends State<ProfilePostsTab> {
+  final PostService _postService = PostService();
+  final AuthService _authService = AuthService();
+  late Future<List<Post>> _postsFuture; 
+  User? _resolvedCurrentUser;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolvedCurrentUser = widget.currentUser;
+    _postsFuture = _loadPosts();
+    if (_resolvedCurrentUser == null) {
+      _loadCurrentUserDirectly();
+    }
+  }
+
+  Future<void> _loadCurrentUserDirectly() async {
+    final User? user = await _authService.getSavedUser();
+    if (!mounted || user == null) return;
+    setState(() {
+      _resolvedCurrentUser = user;
+      _postsFuture = _loadPosts();
+    });
+  }
+
+  // added a feature to render post on the profile_screen by userID from dummyjson for enhancement 2
+  Future<List<Post>> _loadPosts() {
+    final int? userId = _resolvedCurrentUser?.id; 
+    if (userId == null) return Future.value(<Post>[]);
+    return _postService.getPostsByUserId(userId);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> profilePosts = [
-      {
-        "userName": currentUserName,
-        "actionText": " updated her cover photo.",
-        "avatarUrl": "https://drive.google.com/uc?export=view&id=1fkLoRlKcEdobP06iwty0PIG4CJ27PSaR", 
-        "postContent": "Lezgoo",
-        "date": "Oct 4, 2023",
-        "numOfLikes": 340,
-        "imageUrl": "https://drive.google.com/uc?export=view&id=1RtIhi8sZoYdC2AfsLroNWWvUbezLksNX", 
-      },
-      {
-        "userName": currentUserName,
-        "avatarUrl": "https://drive.google.com/uc?export=view&id=1fkLoRlKcEdobP06iwty0PIG4CJ27PSaR",
-        "postContent": "Hello World!",
-        "date": "Oct 11",
-        "numOfLikes": Random().nextInt(100),
-      },
-    ];
+    return FutureBuilder<List<Post>>(
+      future: _postsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: ScreenUtil().setHeight(60)),
+            child: Center(
+              child: CustomLoader(color: FB_DARK_PRIMARY),
+            ),
+          );
+        }
 
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: profilePosts.length,
-      itemBuilder: (context, index) {
-        final post = profilePosts[index];
+        if (snapshot.hasError) {
+          return Padding(
+            padding: EdgeInsets.all(ScreenUtil().setWidth(20)),
+            child: CustomFont(
+              text: 'Could not load posts. Pull down to refresh or try again later.',
+              fontSize: ScreenUtil().setSp(14),
+              color: Colors.grey,
+            ),
+          );
+        }
 
-        return GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailScreen(
-                  userName: post["userName"],
-                  postContent: post["postContent"],
-                  date: post["date"]?.toString() ?? "Just now",
-                  numOfLikes: post["numOfLikes"],
-                  avatar: post["avatar"],
-                  postImage: post["postImage"],
+        final List<Post> posts = snapshot.data ?? [];
+        if (posts.isEmpty) {
+          return Padding(
+            padding: EdgeInsets.all(ScreenUtil().setWidth(20)),
+            child: CustomFont(
+              text: 'No posts yet.',
+              fontSize: ScreenUtil().setSp(14),
+              color: Colors.grey,
+            ),
+          );
+        }
+
+        final String userName = _resolvedCurrentUser?.fullName ?? 'Guest User';
+        final String avatarUrl = _resolvedCurrentUser?.image ?? '';
+
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: posts.length,
+          itemBuilder: (context, index) {
+            final Post post = posts[index];
+            void openPost() {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  // made the detail screen receive the real postId through so it can load this post's comments for enhancement 3
+                  builder: (context) => DetailScreen(
+                    postId: post.id,
+                    currentUser: _resolvedCurrentUser,
+                    userName: userName,
+                    postContent: post.body,
+                    date: 'Just now',
+                    numOfLikes: post.likes,
+                    avatar: null,
+                    postImage: null,
+                  ),
                 ),
-              ),
+              );
+            }
+
+            return PostCard(
+              userName: userName,
+              profileImageUrl: avatarUrl,
+              postContent: post.body,
+              date: 'Just now',
+              numOfLikes: post.likes,
+              onTap: openPost,
             );
           },
-          child: PostCard(
-          userName: post["userName"],
-          actionText: post["actionText"],
-          profileImageUrl: post["avatarUrl"],
-          postContent: post["postContent"],
-          date: post["date"],
-          numOfLikes: post["numOfLikes"],
-          imageUrl: post["imageUrl"],
-        )
         );
       },
     );
   }
 }
 
-Widget aboutMeTab() {
+Widget aboutMeTab(BuildContext context) {
+  final Color textColor = Theme.of(context).colorScheme.onSurface;
+  final Color cardColor = Theme.of(context).cardColor;
+
   return SingleChildScrollView(
     padding: EdgeInsets.all(ScreenUtil().setWidth(15)),
     child: Column(
@@ -259,14 +346,14 @@ Widget aboutMeTab() {
           text: 'Details',
           fontSize: ScreenUtil().setSp(18),
           fontWeight: FontWeight.bold,
-          color: Colors.black,
+          color: textColor,
         ),
         SizedBox(height: ScreenUtil().setHeight(10)),
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(ScreenUtil().setWidth(15)),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: cardColor,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Column(
@@ -280,7 +367,7 @@ Widget aboutMeTab() {
                     text: TextSpan(
                       style: TextStyle(
                         fontSize: ScreenUtil().setSp(14),
-                        color: Colors.black,
+                        color: textColor,
                       ),
                       children: const [
                         TextSpan(text: 'Studies at '),
@@ -302,7 +389,7 @@ Widget aboutMeTab() {
                     text: TextSpan(
                       style: TextStyle(
                         fontSize: ScreenUtil().setSp(14),
-                        color: Colors.black,
+                        color: textColor,
                       ),
                       children: const [
                         TextSpan(text: 'Studied at '),
@@ -324,7 +411,7 @@ Widget aboutMeTab() {
                     text: TextSpan(
                       style: TextStyle(
                         fontSize: ScreenUtil().setSp(14),
-                        color: Colors.black,
+                        color: textColor,
                       ),
                       children: const [
                         TextSpan(text: 'Lives in '),
@@ -345,7 +432,7 @@ Widget aboutMeTab() {
                   CustomFont(
                     text: 'See your About info',
                     fontSize: ScreenUtil().setSp(14),
-                    color: Colors.black,
+                    color: textColor,
                   ),
                 ],
               ),

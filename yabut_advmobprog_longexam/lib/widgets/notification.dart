@@ -30,7 +30,6 @@ class Notification extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Avatar with fallback icon
           CircleAvatar(
             radius: ScreenUtil().setSp(14),
             backgroundColor: Colors.grey[200],
@@ -47,23 +46,22 @@ class Notification extends StatelessWidget {
                 CustomFont(
                   text: name,
                   fontSize: ScreenUtil().setSp(18),
-                  color: Colors.black,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w800,
                 ),
                 const SizedBox(height: 2),
                 CustomFont(
                   text: post,
                   fontSize: ScreenUtil().setSp(12),
-                  color: Colors.black,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 const SizedBox(height: 2),
                 CustomFont(
                   text: description,
                   fontSize: ScreenUtil().setSp(11),
-                  color: Colors.black,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontStyle: FontStyle.italic,
                 ),
-                // Only show this block if there is a post image
                 if (postImage != null) ...[
                   SizedBox(height: ScreenUtil().setSp(6)),
                   Container(

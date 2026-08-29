@@ -31,7 +31,6 @@ class NewsFeedCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // header that consists avatar + name + date
             Row(
               children: [
                 CircleAvatar(
@@ -75,7 +74,6 @@ class NewsFeedCard extends StatelessWidget {
 
             SizedBox(height: 8),
 
-            // Post text content
             Text(
               postContent,
               style: TextStyle(
@@ -84,7 +82,6 @@ class NewsFeedCard extends StatelessWidget {
               ),
             ),
 
-            // Post Image if exists
             if (postImage != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8.0),
@@ -97,7 +94,6 @@ class NewsFeedCard extends StatelessWidget {
 
             SizedBox(height: 10),
 
-            // widgets like, comment, share
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

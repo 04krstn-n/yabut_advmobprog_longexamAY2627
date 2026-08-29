@@ -2,6 +2,7 @@ import '../widgets/custom_textformfield.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
+import '../services/auth_service.dart'; 
 import '../widgets/custom_inkwell_button.dart';
 import '../widgets/custom_dialogs.dart';
 
@@ -13,29 +14,39 @@ class LogInScreen extends StatefulWidget {
 }
 
 class _LogInScreenState extends State<LogInScreen> {
-  TextEditingController usernameController = TextEditingController(text: 'user');
-  TextEditingController passwordController = TextEditingController(text: 'user');
+  // made dummyjson the default test account so login works against the live api out of the box for enhancement 1
+  TextEditingController usernameController = TextEditingController(text: 'emilys');
+  TextEditingController passwordController = TextEditingController(text: 'emilyspass');
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
+  bool _isLoading = false; 
+  final AuthService _authService = AuthService(); 
 
-  void login() {
+  // added authentication against post dummyjson /auth/login for enhancement 1
+  Future<void> login() async {
     if (!_formKey.currentState!.validate()) return;
 
     _formKey.currentState!.save();
 
-    if (usernameController.text.trim() == 'user' &&
-        passwordController.text.trim() == 'user') {
-      Navigator.pushReplacementNamed(
-        context,
-        '/home',
-        arguments: usernameController.text.trim(),
+    setState(() => _isLoading = true);
+
+    try {
+      await _authService.login(
+        username: usernameController.text.trim(),
+        password: passwordController.text.trim(),
       );
-    } else {
+
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+    } catch (e) {
+      if (!mounted) return;
       customDialog(
         context,
-        title: 'Error',
-        content: 'Username and password does not matched',
+        title: 'Login Failed',
+        content: e.toString().replaceFirst('Exception: ', ''),
       );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -117,11 +128,11 @@ class _LogInScreenState extends State<LogInScreen> {
                       SizedBox(height: ScreenUtil().setHeight(50)),
 
                       CustomInkwellButton(
-                        // ✅ use the merged function
-                        onTap: login,
+                        // made the button disabled and show a "logging in..." label while login is loading for enhancement 1
+                        onTap: _isLoading ? null : login,
                         height: ScreenUtil().setHeight(40),
                         width: ScreenUtil().screenWidth,
-                        buttonName: 'Login',
+                        buttonName: _isLoading ? 'Logging in...' : 'Login',
                         fontSize: ScreenUtil().setSp(15),
                       ),
                     ],
@@ -164,3 +175,4 @@ class _LogInScreenState extends State<LogInScreen> {
     );
   }
 }
+   
